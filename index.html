@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NOISE IMGG</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --bg: #09090b;
+    --bg-gradient: radial-gradient(circle at 50% 0%, #171721 0%, #09090b 65%);
+    --card: rgba(20, 20, 25, 0.75);
+    --bd: rgba(255, 255, 255, 0.08);
+    --bd-hover: rgba(255, 255, 255, 0.18);
+    --fg: #f4f4f6;
+    --mu: #8e8e9e;
+    --ac: #00f59b;
+    --ac-glow: rgba(0, 245, 155, 0.25);
+    --sec-btn: #1c1c24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    background-image: var(--bg-gradient);
+    color: var(--fg);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 24px 16px;
+  }
+  .wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+  header {
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h1 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    margin: 0;
+    background: linear-gradient(135deg, #ffffff 30%, var(--ac) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(0, 245, 155, 0.12);
+    color: var(--ac);
+    border: 1px solid rgba(0, 245, 155, 0.25);
+  }
+  p.s {
+    margin: 0;
+    color: var(--mu);
+    font-size: 14px;
+    max-width: 680px;
+  }
+  .card {
+    background: var(--card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--bd);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    transition: border-color 0.2s ease;
+  }
+  .card:hover {
+    border-color: var(--bd-hover);
+  }
+  .row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .file-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 1px dashed rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--fg);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .file-label:hover {
+    border-color: var(--ac);
+    background: rgba(0, 245, 155, 0.06);
+  }
+  input[type=file] {
+    display: none;
+  }
+  button {
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--bd);
+    background: var(--sec-btn);
+    color: var(--fg);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  button:hover {
+    background: #252530;
+    border-color: var(--bd-hover);
+    transform: translateY(-1px);
+  }
+  button:active {
+    transform: translateY(0);
+  }
+  button.p {
+    background: var(--ac);
+    color: #050507;
+    border-color: var(--ac);
+    box-shadow: 0 0 20px var(--ac-glow);
+  }
+  button.p:hover {
+    background: #1affaa;
+    box-shadow: 0 0 26px rgba(0, 245, 155, 0.4);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  @media(min-width: 720px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+  }
+  .v {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    border: 1px solid var(--bd);
+    overflow: hidden;
+    background: #050507;
+    touch-action: none;
+    position: relative;
+  }
+  .v canvas {
+    width: 100%!important;
+    height: 100%!important;
+    display: block;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0;
+    color: var(--mu);
+    font-weight: 600;
+  }
+  .hint {
+    font-size: 12px;
+    color: #5e5e6e;
+  }
+  #st {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12.5px;
+    color: var(--ac);
+    min-height: 18px;
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #st::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ac);
+    box-shadow: 0 0 8px var(--ac);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>NOISE IMGG</h1>
+      <span class="badge">UV Scrambler</span>
+    </div>
+    <p class="s">Pick an image and it gets baked so the raw texture looks scrambled, but shows normal on the mesh.</p>
+  </header>
+
+  <div class="card">
+    <div class="row">
+      <label class="file-label" for="file">
+        <span id="file-name">Choose Image...</span>
+      </label>
+      <input type="file" id="file" accept="image/*">
+      <button class="p" id="dpng">Save Raw Texture</button>
+      <button id="copy-id">Copy MeshID</button>
+    </div>
+    <div id="st">Loading mesh…</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-header">
+        <h2>On the mesh (unscrambled)</h2>
+        <span class="hint">Drag to rotate</span>
+      </div>
+      <div class="v" id="v3"></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h2>Raw texture (scrambled)</h2>
+        <span class="hint">1024 × 1024 PNG</span>
+      </div>
+      <div class="v"><canvas id="raw" width="1024" height="1024"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const S = 1024, OBJ_FILE = 'USE_THIS_FOR_THE_OBJ.txt';
+const MESH_ID = '118199624227382';
+const $ = id => document.getElementById(id);
+let mesh = null, img = null, tex, geo, renderer, scene, cam, grp;
+
+function say(t){ $('st').textContent = t; }
+
+function parseOBJ(text){
+  const V = [], T = [], faces = [];
+  for (const line of text.split(/\r?\n/)) {
+    const l = line.trim();
+    if (l.startsWith('v ')) {
+      const p = l.split(/\s+/); V.push([+p[1], +p[2]]);
+    } else if (l.startsWith('vt ')) {
+      const p = l.split(/\s+/); T.push([+p[1], +p[2]]);
+    } else if (l.startsWith('f ')) {
+      const c = l.split(/\s+/).slice(1).map(s => {
+        const q = s.split('/');
+        const v = +q[0], t = q[1] ? +q[1] : null;
+        return {
+          v: v < 0 ? V.length + v : v - 1,
+          t: t === null ? null : (t < 0 ? T.length + t : t - 1)
+        };
+      });
+      for (let k = 1; k < c.length - 1; k++) faces.push([c[0], c[k], c[k + 1]]);
+    }
+  }
+  const tris = faces.map(tr => ({
+    p: tr.map(c => V[c.v] || [0, 0]),
+    uv: tr.map(c => (c.t !== null && T[c.t]) ? T[c.t] : [0, 0])
+  }));
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const t of tris) for (const [x, y] of t.p) {
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+    minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+  }
+  const spanX = (maxX - minX) || 1, spanY = (maxY - minY) || 1;
+  return {
+    tris, minX, minY, spanX, spanY,
+    cx: (minX + maxX) / 2, cy: (minY + maxY) / 2,
+    scale: 3 / Math.max(spanX, spanY)
+  };
+}
+
+function affineFrom(s, d){
+  const [[x0,y0],[x1,y1],[x2,y2]] = s;
+  const det = (x1-x0)*(y2-y0) - (x2-x0)*(y1-y0);
+  if (Math.abs(det) < 1e-12) return null;
+  const solve = (f0, f1, f2) => {
+    const da = f1 - f0, db = f2 - f0;
+    const a = (da*(y2-y0) - db*(y1-y0)) / det;
+    const c = ((x1-x0)*db - (x2-x0)*da) / det;
+    const e = f0 - a*x0 - c*y0;
+    return [a, c, e];
+  };
+  const [a, c, e] = solve(d[0][0], d[1][0], d[2][0]);
+  const [b, dd, f] = solve(d[0][1], d[1][1], d[2][1]);
+  return [a, b, c, dd, e, f];
+}
+
+function defaultImg(){
+  const c = document.createElement('canvas'); c.width = c.height = S;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0,0,S,S);
+  g.addColorStop(0,'#00f59b'); g.addColorStop(.5,'#3bb2d0'); g.addColorStop(1,'#8b5cf6');
+  x.fillStyle = g; x.fillRect(0,0,S,S);
+  x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 3;
+  for (let i = 0; i <= 8; i++){
+    x.beginPath(); x.moveTo(i*128,0); x.lineTo(i*128,S); x.moveTo(0,i*128); x.lineTo(S,i*128); x.stroke();
+  }
+  x.fillStyle = '#09090b'; x.font = 'bold 145px sans-serif'; x.textAlign = 'center';
+  x.fillText('NOISE', 512, 480); x.fillText('IMGG', 512, 640);
+  return c;
+}
+
+function bake(){
+  const cv = $('raw'), x = cv.getContext('2d');
+  x.setTransform(1,0,0,1,0,0);
+  x.fillStyle = '#808080'; x.fillRect(0,0,S,S);
+  const im = img || defaultImg(), iw = im.width, ih = im.height;
+  for (const t of mesh.tris) {
+    const src = t.p.map(([px,py]) => [
+      (px - mesh.minX) / mesh.spanX * iw,
+      (1 - (py - mesh.minY) / mesh.spanY) * ih
+    ]);
+    const dst = t.uv.map(([u,v]) => [u * S, (1 - v) * S]);
+    const M = affineFrom(src, dst);
+    if (!M) continue;
+    const mx = (dst[0][0]+dst[1][0]+dst[2][0]) / 3;
+    const my = (dst[0][1]+dst[1][1]+dst[2][1]) / 3;
+    x.save();
+    x.beginPath();
+    dst.forEach(([px,py], k) => {
+      const l = Math.hypot(px-mx, py-my) || 1;
+      const qx = px + (px-mx)/l*1.5, qy = py + (py-my)/l*1.5;
+      k ? x.lineTo(qx,qy) : x.moveTo(qx,qy);
+    });
+    x.closePath(); x.clip();
+    x.setTransform(...M);
+    x.drawImage(im, 0, 0);
+    x.restore();
+  }
+  if (tex) tex.needsUpdate = true;
+}
+
+function updGeo(){
+  const n = mesh.tris.length * 3;
+  const pos = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+  let k = 0;
+  for (const t of mesh.tris) for (let j = 0; j < 3; j++) {
+    const [px,py] = t.p[j];
+    pos[k*3]   = (px - mesh.cx) * mesh.scale;
+    pos[k*3+1] = (py - mesh.cy) * mesh.scale;
+    pos[k*3+2] = 0;
+    uv[k*2]   = t.uv[j][0];
+    uv[k*2+1] = t.uv[j][1];
+    k++;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.computeBoundingSphere();
+}
+
+function init3(){
+  const el = $('v3'), w = el.clientWidth || 340;
+  renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(w, w);
+  el.appendChild(renderer.domElement);
+  scene = new THREE.Scene();
+  cam = new THREE.PerspectiveCamera(40, 1, .1, 50);
+  cam.position.z = 5.2;
+  tex = new THREE.CanvasTexture($('raw'));
+  tex.anisotropy = 4;
+  geo = new THREE.BufferGeometry();
+  grp = new THREE.Group();
+  grp.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({map: tex, side: THREE.DoubleSide})));
+  scene.add(grp);
+
+  let dn = false, lx = 0, ly = 0;
+  const cvs = renderer.domElement;
+  cvs.addEventListener('pointerdown', e => { dn = true; lx = e.clientX; ly = e.clientY; cvs.setPointerCapture(e.pointerId); });
+  cvs.addEventListener('pointerup', () => dn = false);
+  cvs.addEventListener('pointermove', e => {
+    if (!dn) return;
+    grp.rotation.y += (e.clientX - lx) * .01;
+    grp.rotation.x += (e.clientY - ly) * .01;
+    lx = e.clientX; ly = e.clientY;
+  });
+  (function loop(){ requestAnimationFrame(loop); renderer.render(scene, cam); })();
+}
+
+$('file').onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $('file-name').textContent = f.name.length > 22 ? f.name.slice(0, 19) + '...' : f.name;
+  const url = URL.createObjectURL(f);
+  const i = new Image();
+  i.onload = () => {
+    const sc = Math.min(1, S / Math.max(i.width, i.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(i.width * sc));
+    c.height = Math.max(1, Math.round(i.height * sc));
+    c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+    img = c;
+    bake();
+    say('Image baked onto the mesh.');
+  };
+  i.onerror = () => say('Could not read that image.');
+  i.src = url;
+};
+
+$('dpng').onclick = () => $('raw').toBlob(b => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b);
+  a.download = 'noise_imgg_texture.png';
+  document.body.appendChild(a); a.click(); a.remove();
+  say('Saved noise_imgg_texture.png');
+}, 'image/png');
+
+$('copy-id').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(MESH_ID);
+    const btn = $('copy-id');
+    btn.textContent = 'Copied!';
+    say('Copied MeshID (' + MESH_ID + ') to clipboard.');
+    setTimeout(() => { btn.textContent = 'Copy MeshID'; }, 2000);
+  } catch (err) {
+    say('Clipboard failed — MeshID: ' + MESH_ID);
+  }
+};
+
+init3();
+fetch(OBJ_FILE)
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(t => {
+    mesh = parseOBJ(t);
+    updGeo();
+    bake();
+    say('Mesh loaded: ' + mesh.tris.length + ' triangles. Pick an image.');
+  })
+  .catch(() => say('Could not load ' + OBJ_FILE + '. Make sure it is hosted alongside index.html.'));
+</script>
+</body>
+</html>
